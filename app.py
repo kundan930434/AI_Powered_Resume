@@ -1,24 +1,20 @@
 import streamlit as st
 import pandas as pd
 
-from jd_parser import (extract_text_from_upload)
+from jd_parser import extract_text_from_upload
 
-from modules.resume_parser import (
-    parse_resume
-)
+from resume_parser import parse_resume
 
-from modules.candidate_scorer import (
+from candidate_scorer import (
     extract_skills,
     calculate_skill_score,
     get_missing_skills,
     calculate_final_score
 )
 
-from modules.semantic_matcher import (
-    calculate_semantic_similarity
-)
+from semantic_matcher import calculate_similarity
 
-from modules.db_manager import (
+from db_manager import (
     create_database,
     save_candidate
 )
