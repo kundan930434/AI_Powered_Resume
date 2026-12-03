@@ -14,6 +14,7 @@ from candidate_scorer import (
 
 from semantic_matcher import calculate_similarity
 
+
 from db_manager import (
     create_database,
     save_candidate
