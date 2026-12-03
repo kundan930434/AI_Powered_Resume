@@ -1,46 +1,33 @@
-from functools import lru_cache
 
 from sentence_transformers import SentenceTransformer
-
 from sklearn.metrics.pairwise import cosine_similarity
 
+import streamlit as st
 
-@lru_cache(maxsize=1)
-def get_model():
 
-    model = SentenceTransformer(
-        "all-MiniLM-L6-v2"
+@st.cache_resource
+def load_model():
+    return SentenceTransformer("all-MiniLM-L6-v2")
+
+
+def calculate_similarity(jd_text, resume_text):
+
+    if not jd_text or not resume_text:
+        return 0.0
+
+    model = load_model()
+
+    embeddings = model.encode(
+        [jd_text, resume_text]
     )
 
-    return model
-
-
-def calculate_semantic_similarity(
-    jd_text,
-    resume_text
-):
-
-    model = get_model()
-
-    # Convert JD into embedding
-    jd_embedding = model.encode(
-        [jd_text],
-        normalize_embeddings=True
-    )
-
-    # Convert resume into embedding
-    resume_embedding = model.encode(
-        [resume_text],
-        normalize_embeddings=True
-    )
-
-    # Calculate cosine similarity
     similarity = cosine_similarity(
-        jd_embedding,
-        resume_embedding
+        [embeddings[0]],
+        [embeddings[1]]
     )[0][0]
 
-    # Convert to percentage
-    score = float(similarity * 100)
+    return round(float(similarity) * 100, 2)
 
-    return round(score, 2)
+
+# Compatibility alias
+calculate_semantic_similarity = calculate_similarity
