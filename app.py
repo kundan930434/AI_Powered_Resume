@@ -1,9 +1,7 @@
 import streamlit as st
 import pandas as pd
 
-from modules.jd_parser import (
-    extract_text_from_upload
-)
+from jd_parser import (extract_text_from_upload)
 
 from modules.resume_parser import (
     parse_resume
