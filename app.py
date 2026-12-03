@@ -236,13 +236,10 @@ if process_button:
 
         # Semantic score
 
-        semantic_score = (
-            calculate_semantic_similarity(
-                jd_text,
-                resume_text
-            )
-        )
-
+       semantic_score = calculate_similarity(
+    jd_text,
+    resume_text
+)
 
         # Missing skills
 
@@ -260,21 +257,30 @@ if process_button:
 
 
         # Final score
+total_weight = (
+    skill_weight +
+    semantic_weight +
+    experience_weight +
+    education_weight +
+    project_weight +
+    certification_weight
+)
 
-        final_score = calculate_final_score(
+if total_weight > 0:
 
-            skill_score,
+    final_score = (
+        skill_weight * skill_score +
+        semantic_weight * semantic_score +
+        experience_weight * experience_score +
+        education_weight * education_score +
+        project_weight * project_score +
+        certification_weight * certification_score
+    ) / total_weight
 
-            semantic_score,
+else:
+    final_score = 0
 
-            experience_score,
-
-            education_score,
-
-            project_score,
-
-            certification_score
-        )
+final_score = round(final_score, 2)
 
 
         result = {
