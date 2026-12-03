@@ -1,3 +1,11 @@
+
+import re
+
+
+# --------------------------------------------------
+# SKILL DATABASE
+# --------------------------------------------------
+
 SKILLS = [
 
     # Programming
@@ -7,7 +15,7 @@ SKILLS = [
     "C++",
     "JavaScript",
 
-    # Web
+    # Web Development
     "HTML",
     "CSS",
     "React",
@@ -20,14 +28,14 @@ SKILLS = [
     "Oracle",
     "MongoDB",
 
-    # Data
+    # Data Analysis
     "Pandas",
     "NumPy",
     "Excel",
     "Power BI",
     "Tableau",
 
-    # Machine Learning
+    # Artificial Intelligence and ML
     "Machine Learning",
     "Deep Learning",
     "Artificial Intelligence",
@@ -41,20 +49,20 @@ SKILLS = [
     "Keras",
     "PyTorch",
 
-    # NLP
+    # NLP Tools
     "spaCy",
     "NLTK",
     "BERT",
     "Transformers",
     "Sentence Transformers",
 
-    # Development
+    # Development Frameworks
     "Flask",
     "Streamlit",
     "FastAPI",
     "REST API",
 
-    # Tools
+    # Tools and Cloud
     "Git",
     "GitHub",
     "Docker",
@@ -63,10 +71,18 @@ SKILLS = [
 ]
 
 
+# --------------------------------------------------
+# SKILL EXTRACTION
+# --------------------------------------------------
+
 def extract_skills(text):
     """
-    Find known skills inside text.
+    Extract known skills from job descriptions
+    and candidate resumes.
     """
+
+    if not text:
+        return []
 
     text_lower = text.lower()
 
@@ -74,186 +90,107 @@ def extract_skills(text):
 
     for skill in SKILLS:
 
-        if skill.lower() in text_lower:
+        escaped_skill = re.escape(skill.lower())
 
+        # Special handling for C to avoid matching
+        # letters inside unrelated words or C++.
+        if skill == "C":
+            pattern = r"(?<![a-z0-9+#])c(?![a-z0-9+#])"
+        else:
+            pattern = (
+                r"(?<![a-z0-9])"
+                + escaped_skill +
+                r"(?![a-z0-9])"
+            )
+
+        if re.search(pattern, text_lower):
             found_skills.append(skill)
 
-    return list(set(found_skills))
+    return found_skills
 
+
+# --------------------------------------------------
+# SKILL MATCHING SCORE
+# --------------------------------------------------
 
 def calculate_skill_score(
     required_skills,
     candidate_skills
 ):
     """
-    Calculate percentage of required
-    skills found in candidate resume.
+    Calculate the percentage of required skills
+    found in the candidate resume.
     """
 
-    if not required_skills:
+    required = {
+        skill.lower() for skill in required_skills
+    }
+
+    candidate = {
+        skill.lower() for skill in candidate_skills
+    }
+
+    if not required:
         return 0.0
-
-    matched = set(
-        skill.lower()
-        for skill in required_skills
-    ).intersection(
-        set(
-            skill.lower()
-            for skill in candidate_skills
-        )
-    )
-
-    score = (
-        len(matched) /
-        len(required_skills)
-    ) * 100
-
-    return round(score, 2)
-
-
-def get_missing_skills(
-    required_skills,
-    candidate_skills
-):
-    """
-    Find required skills missing
-    from candidate resume.
-    """
-
-    candidate_set = set(
-        skill.lower()
-        for skill in candidate_skills
-    )
-
-    missing = []
-
-    for skill in required_skills:
-
-        if skill.lower() not in candidate_set:
-
-            missing.append(skill)
-
-    return missing
-SKILLS = [
-
-    "Python",
-    "Java",
-    "C",
-    "C++",
-    "JavaScript",
-
-    "HTML",
-    "CSS",
-    "React",
-    "Node.js",
-    "Express.js",
-
-    "SQL",
-    "MySQL",
-    "Oracle",
-    "MongoDB",
-
-    "Pandas",
-    "NumPy",
-    "Excel",
-    "Power BI",
-    "Tableau",
-
-    "Machine Learning",
-    "Deep Learning",
-    "Artificial Intelligence",
-    "AI",
-    "NLP",
-    "Computer Vision",
-
-    "Scikit-learn",
-    "TensorFlow",
-    "Keras",
-    "PyTorch",
-
-    "spaCy",
-    "NLTK",
-    "BERT",
-    "Transformers",
-    "Sentence Transformers",
-
-    "Flask",
-    "Streamlit",
-    "FastAPI",
-    "REST API",
-
-    "Git",
-    "GitHub",
-    "Docker",
-    "AWS",
-    "Azure"
-]
-
-
-def extract_skills(text):
-
-    text_lower = text.lower()
-
-    found_skills = []
-
-    for skill in SKILLS:
-
-        if skill.lower() in text_lower:
-
-            found_skills.append(skill)
-
-    return list(set(found_skills))
-
-
-def calculate_skill_score(
-    required_skills,
-    candidate_skills
-):
-
-    if not required_skills:
-
-        return 0.0
-
-    required = set(
-        skill.lower()
-        for skill in required_skills
-    )
-
-    candidate = set(
-        skill.lower()
-        for skill in candidate_skills
-    )
 
     matched = required.intersection(candidate)
 
     score = (
-        len(matched) /
-        len(required)
+        len(matched) / len(required)
     ) * 100
 
     return round(score, 2)
 
 
+# --------------------------------------------------
+# MATCHED SKILLS
+# --------------------------------------------------
+
+def get_matched_skills(
+    required_skills,
+    candidate_skills
+):
+    """
+    Return skills found in both the JD
+    and candidate resume.
+    """
+
+    candidate = {
+        skill.lower() for skill in candidate_skills
+    }
+
+    return [
+        skill for skill in required_skills
+        if skill.lower() in candidate
+    ]
+
+
+# --------------------------------------------------
+# MISSING SKILLS
+# --------------------------------------------------
+
 def get_missing_skills(
     required_skills,
     candidate_skills
 ):
+    """
+    Find required skills missing from
+    the candidate resume.
+    """
 
-    candidate = set(
-        skill.lower()
-        for skill in candidate_skills
-    )
+    candidate = {
+        skill.lower() for skill in candidate_skills
+    }
 
-    missing = []
+    return [
+        skill for skill in required_skills
+        if skill.lower() not in candidate
+    ]
 
-    for skill in required_skills:
 
-        if skill.lower() not in candidate:
-
-            missing.append(skill)
-
-    return missing
-
+# --------------------------------------------------
+# FINAL WEIGHTED SCORE
+# --------------------------------------------------
 
 def calculate_final_score(
     skill_score,
@@ -261,22 +198,47 @@ def calculate_final_score(
     experience_score=0,
     education_score=0,
     project_score=0,
-    certification_score=0
+    certification_score=0,
+    weights=None
 ):
+    """
+    Calculate the weighted candidate matching score.
 
-    final_score = (
+    All component scores should be between 0 and 100.
 
-        0.35 * skill_score +
+    Optional weights should be supplied as percentages.
+    """
 
-        0.30 * semantic_score +
+    if weights is None:
 
-        0.15 * experience_score +
+        weights = {
+            "skill": 35,
+            "semantic": 30,
+            "experience": 15,
+            "education": 10,
+            "project": 5,
+            "certification": 5
+        }
 
-        0.10 * education_score +
+    scores = {
+        "skill": skill_score,
+        "semantic": semantic_score,
+        "experience": experience_score,
+        "education": education_score,
+        "project": project_score,
+        "certification": certification_score
+    }
 
-        0.05 * project_score +
-
-        0.05 * certification_score
+    total_weight = sum(
+        weights.get(key, 0) for key in scores
     )
+
+    if total_weight <= 0:
+        return 0.0
+
+    final_score = sum(
+        scores[key] * weights.get(key, 0)
+        for key in scores
+    ) / total_weight
 
     return round(final_score, 2)
